@@ -1,0 +1,4 @@
+-- 0002_seed_enums.sql
+-- Placeholder for future enum updates or seed data.
+-- For example, evolving the message_role enum:
+-- ALTER TYPE message_role ADD VALUE IF NOT EXISTS 'tool';

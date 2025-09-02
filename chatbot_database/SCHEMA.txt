@@ -1,0 +1,51 @@
+Entities (-> FK):
+
+users (id)
+  - external_id?
+  - email unique?
+  - display_name
+  - timestamps
+
+auth_identities (id) -> users.id
+  - provider
+  - provider_user_id
+
+sessions (id) -> users.id (nullable)
+  - title
+  - status: active|ended|archived
+  - started_at, ended_at?
+  - metadata JSONB
+  - timestamps
+
+messages (id) -> sessions.id, users.id (nullable)
+  - role: user|assistant|system
+  - content (text)
+  - metadata JSONB
+  - created_at, deleted_at?
+
+transcripts (id) -> sessions.id, messages.id?, users.id?
+  - language
+  - text
+  - confidence [0..1]
+  - metadata JSONB
+  - created_at
+
+audio_records (id) -> sessions.id, messages.id?, users.id?
+  - sample_rate_hz, format, channels, bit_depth
+  - duration_ms, size_bytes
+  - storage_uri
+  - metadata JSONB
+  - created_at
+
+api_keys (id) -> users.id
+  - provider
+  - key_name
+  - key_hash
+  - created_at, last_used_at?
+
+Indexes:
+- sessions: (user_id), (status), (started_at desc)
+- messages: (session_id, created_at), (role), (deleted_at is null)
+- transcripts: (session_id, created_at), (message_id), (user_id)
+- audio_records: (session_id, created_at), (message_id), (user_id)
+- api_keys: (user_id, provider)
